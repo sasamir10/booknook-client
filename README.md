@@ -125,8 +125,8 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 To create and run a production build locally:
 
 ```bash
-npm build
-npm start
+pnpm build
+pnpm start
 ```
 
 ## Project Structure
@@ -173,19 +173,19 @@ The client provides scripts for automated tests, linting, type checking, and pro
 
 ```bash
 # Run the automated test suite
-npm test
+pnpm test
 
 # Check code style and lint rules
-npm lint
+pnpm lint
 
 # Run TypeScript checks
-npm typecheck
+pnpm typecheck
 
 # Verify the production build
-npm build
+pnpm build
 ```
 
-## Behind the Architecture
+## Author
 
 **Sabbir Ahmed Samir**
 
