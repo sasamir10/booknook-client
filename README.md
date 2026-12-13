@@ -1,199 +1,313 @@
 # BookNook
 
-BookNook is a web-based library management platform where readers can discover books, contribute titles to a shared collection, and borrow and return available books.
+A shared online library where readers can discover books, contribute titles, borrow available copies, and return books when they are ready to pass them along. BookNook provides the frontend experience and authentication; book and borrowing records are managed by a separate Express API.
 
-![BookNook application preview](public/booknook-preview.png)
+[![Next.js](https://img.shields.io/badge/Next.js-000000?style=for-the-badge&logo=nextdotjs&logoColor=white)](https://nextjs.org/)
+[![React](https://img.shields.io/badge/React-61DAFB?style=for-the-badge&logo=react&logoColor=black)](https://react.dev/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
+[![MongoDB](https://img.shields.io/badge/MongoDB-47A248?style=for-the-badge&logo=mongodb&logoColor=white)](https://www.mongodb.com/atlas)
+[![Better Auth](https://img.shields.io/badge/Better_Auth-111827?style=for-the-badge)](https://www.better-auth.com/)
+
+![BookNook Preview](public/booknook-preview.png)
 
 **Live Preview:** [BookNook](https://yourbook-nook.vercel.app/)  
 **Backend Repository:** [booknook-server](https://github.com/sasamir10/booknook-server)
 
----
+## Table of Contents
+
+- [Features](#features)
+- [Tech Stack](#tech-stack)
+- [Getting Started](#getting-started)
+- [Project Structure](#project-structure)
+- [Data & Routing](#data--routing)
+- [API Integration](#api-integration)
+- [Testing](#testing)
+- [Author](#author)
 
 ## Features
 
-- **Authentication:** Sign up and sign in with email and password using Better Auth; Google OAuth is also supported.
-- **Book Discovery:** Browse the shared book collection and view individual book details.
-- **Search and Filtering:** Find books by title and narrow the collection by category.
-- **Book Contributions:** Add books to the library and manage books you have contributed.
-- **Book Management:** Edit or remove your own book entries.
-- **Borrowing:** Borrow available books and view your borrowing records.
-- **Returns:** Track return dates and return borrowed books.
-- **Book Cover Uploads:** Upload JPG, PNG, WebP, or GIF covers through the authenticated upload route and ImgBB.
-- **Responsive Interface:** Browse and manage the library on desktop, tablet, and mobile screens.
+### Book Discovery & Browsing
+
+- **Home Page:** Browse a rotating welcome banner, the six newest books, borrowing steps, and links to each collection category.
+- **Search & Category Filters:** Search the collection by title or author and filter by Fiction, Science, History, Kids, or Others. Search and category selections are represented in the `/books` URL.
+- **Book Details:** View a book’s description, category, contributor, copy counts, and date added on `/books/[id]`.
+- **Availability:** Book cards and detail pages show whether copies are currently available.
+
+### Accounts & Book Contributions
+
+- **Email Authentication:** Create an account and sign in with email and password using Better Auth.
+- **Google Sign-In:** Google OAuth is available when both Google client credentials are configured.
+- **Add Books:** Signed-in readers can contribute a book with its title, author, category, description, copy count, and cover image.
+- **Manage Contributions:** The My Books page lists the signed-in reader’s contributions and provides edit and delete actions. The interface explains that books with active loans cannot be deleted.
+- **Cover Uploads:** Upload JPG, PNG, WebP, or GIF covers up to 5 MB. The authenticated upload route forwards images to ImgBB.
+
+### Borrowing & Returns
+
+- **Borrowing:** Signed-in readers can borrow a book when at least one copy is available and confirm the action in a dialog.
+- **My Borrows:** View borrowed books with their borrow and return dates.
+- **Returns:** Return a loan from My Borrows; the list updates after a successful response.
+
+### Responsive Interface & Feedback
+
+- **Responsive Design:** The interface adapts its navigation, forms, and book layouts for desktop, tablet, and mobile widths.
+- **Loading & Error States:** Shared loading, empty, unavailable-service, error, and not-found views guide the user when data is pending or unavailable.
+- **Notifications:** Sonner toasts provide feedback for authentication, uploads, book changes, borrowing, and returns.
+- **Book Metadata:** The dynamic book detail route supplies a page title and description from the book record when it can be loaded.
 
 ## Tech Stack
 
-| Area                       | Technologies                                                                              |
-| -------------------------- | ----------------------------------------------------------------------------------------- |
-| **Frontend Framework**     | Next.js 16 (App Router), React 19, TypeScript                                             |
-| **Styling**                | Tailwind CSS 4                                                                            |
-| **Authentication**         | Better Auth, Google OAuth, JWT plugin                                                     |
-| **Authentication Storage** | MongoDB, MongoDB Adapter for Better Auth                                                  |
-| **Forms and Validation**   | React Hook Form, Zod                                                                      |
-| **UI and Interaction**     | Radix UI, Lucide React, Swiper, Sonner                                                    |
-| **Backend Integration**    | Express.js REST API ([separate repository](https://github.com/sasamir10/booknook-server)) |
-| **Image Hosting**          | ImgBB                                                                                     |
-| **Package Manager**        | pnpm                                                                                      |
-| **Deployment**             | Vercel                                                                                    |
+- **Framework:** Next.js 16 (App Router, Server Components, Route Handlers)
+- **Frontend:** React 19, TypeScript
+- **Styling:** Tailwind CSS 4 and project-level CSS utilities
+- **Authentication:** Better Auth with email/password, optional Google OAuth, and its JWT plugin
+- **Authentication Database:** MongoDB with the Better Auth MongoDB adapter
+- **Forms and Validation:** React Hook Form, Zod, and `@hookform/resolvers`
+- **UI and Interaction:** Radix UI, Lucide React, Swiper, and Sonner
+- **Backend:** Separate Express.js REST API for books and borrowing records
+- **Cover Images:** ImgBB upload API; Unsplash imagery is used in the home-page slider
+- **Development Tools:** Node.js, npm, TypeScript, ESLint, and Git
 
 ## Getting Started
 
 ### Prerequisites
 
-Make sure the following tools and services are available:
-
-- **Node.js 20.9 or later**
-- **pnpm**
-- **Git**
-- **MongoDB** - a connection string for the authentication database
-- **BookNook backend API** - run the [server project](https://github.com/sasamir10/booknook-server) locally or use an available deployment
+- Node.js compatible with the installed Next.js 16 release
+- npm
+- MongoDB and a connection string for Better Auth data
+- The BookNook backend API, running locally or deployed
+- Google OAuth credentials to enable Google sign-in (optional in development)
+- An ImgBB API key to enable book-cover uploads
 
 ### Installation
 
-Clone the client repository and install its dependencies:
+Clone the repository and navigate to the frontend project directory:
 
 ```bash
 git clone https://github.com/sasamir10/booknook-client.git
 cd booknook-client
+```
+
+Install dependencies:
+
+```bash
 npm install
 ```
 
-Create a local environment file from the supplied example:
-
-```bash
-cp .env.example .env.local
-```
-
-On Windows PowerShell, use:
+Create the local environment file from the supplied example:
 
 ```powershell
 Copy-Item .env.example .env.local
 ```
 
-Open `.env.local` and configure the values described below. Do not commit `.env.local` or any file containing credentials.
-
 ### Environment Variables
 
-| Variable                   | Required                                 | Description                                                                                           |
-| -------------------------- | ---------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| `MONGODB_URI`              | Yes                                      | MongoDB connection string used by Better Auth.                                                        |
-| `DB_NAME`                  | Yes                                      | MongoDB database name for authentication data.                                                        |
-| `BETTER_AUTH_SECRET`       | Yes                                      | Secret used by Better Auth. Use at least 32 characters in production.                                 |
-| `BETTER_AUTH_URL`          | Yes in production                        | Base URL of the client application. For local development, use `http://localhost:3000`.               |
-| `NEXT_PUBLIC_API_BASE_URL` | Yes in production                        | Base URL of the BookNook Express API. The development default is `http://localhost:4000`.             |
-| `GOOGLE_CLIENT_ID`         | Required in production; optional locally | Google OAuth client ID. Set it together with `GOOGLE_CLIENT_SECRET` to enable Google sign-in locally. |
-| `GOOGLE_CLIENT_SECRET`     | Required in production; optional locally | Google OAuth client secret.                                                                           |
-| `IMGBB_API_KEY`            | Required in production                   | ImgBB API key used by the server-side book-cover upload route.                                        |
-
-For local development, the main URL values are normally:
+Configure the following values in `.env.local`:
 
 ```env
-BETTER_AUTH_URL=http://localhost:3000
 NEXT_PUBLIC_API_BASE_URL=http://localhost:4000
+BETTER_AUTH_SECRET=replace-with-a-random-secret-at-least-32-characters
+BETTER_AUTH_URL=http://localhost:3000
+MONGODB_URI=mongodb://127.0.0.1:27017/booknook?replicaSet=rs0
+DB_NAME=booknook
+GOOGLE_CLIENT_ID=
+GOOGLE_CLIENT_SECRET=
+IMGBB_API_KEY=
 ```
 
-The repository's `.env.example` contains a local MongoDB URI example. Update it to match your MongoDB setup. The optional `MONGODB_DNS_SERVERS` setting is only intended for development environments that need a DNS resolver override.
+**Environment variable notes:**
 
-#### Google OAuth Callback
+- `MONGODB_URI` and `DB_NAME` configure the MongoDB database used by Better Auth. The example URI uses a local MongoDB replica set.
+- `BETTER_AUTH_SECRET` signs authentication data. It is required; production configuration requires at least 32 characters.
+- `BETTER_AUTH_URL` is the client application origin. Development defaults to `http://localhost:3000`; production requires an HTTPS origin.
+- `NEXT_PUBLIC_API_BASE_URL` points to the separate BookNook Express API. Development defaults to `http://localhost:4000`; production requires an HTTPS origin.
+- `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` must be supplied together to enable Google sign-in locally. Both are required by the current production environment validation.
+- `IMGBB_API_KEY` is used by the server-side upload route. Uploads return a configuration error if it is missing; production environment validation requires it.
+- `MONGODB_DNS_SERVERS` is an optional, development-only, comma-separated list of resolver IP addresses for environments that need a DNS override.
 
-When enabling Google sign-in, add the following authorized redirect URI to your Google OAuth client:
+For Google OAuth, configure the authorized redirect URI as:
 
 ```text
 http://localhost:3000/api/auth/callback/google
 ```
 
-For production, register the equivalent callback URL using your deployed client domain:
+Use the matching `/api/auth/callback/google` URL on the deployed client origin for production.
+
+### Run Locally
+
+Start the BookNook backend separately and make sure `NEXT_PUBLIC_API_BASE_URL` points to it. Then start the frontend:
+
+```bash
+npm run dev
+```
+
+Open the application in your browser:
 
 ```text
-https://YOUR_CLIENT_DOMAIN/api/auth/callback/google
-```
-
-Google OAuth credentials must be provided as a pair. The current production environment validation also requires both Google OAuth values and `IMGBB_API_KEY`.
-
-### Run the Application
-
-Start the BookNook backend separately, following the instructions in the [backend repository](https://github.com/sasamir10/booknook-server). Make sure `NEXT_PUBLIC_API_BASE_URL` points to that API.
-
-Then start the client:
-
-```bash
-npm dev
-```
-
-Open [http://localhost:3000](http://localhost:3000) in your browser.
-
-To create and run a production build locally:
-
-```bash
-pnpm build
-pnpm start
+http://localhost:3000
 ```
 
 ## Project Structure
 
 ```text
-booknook-client/
+client/
 ├── public/
-│   └── preview.png
+│   └── booknook-preview.png
 ├── scripts/
-│   └── run-tests.cjs             # Test runner
+│   ├── run-tests.cjs             # Runs the TypeScript unit tests
+│   └── test-preload.cjs          # Test-runner compatibility setup
 ├── src/
-│   ├── app/                      # Next.js App Router pages and route handlers
-│   │   └── api/
-│   │       ├── auth/             # Better Auth route handler
-│   │       └── upload/           # Authenticated book-cover upload endpoint
-│   └── lib/                      # Authentication, database, API and environment utilities
+│   ├── app/                      # App Router pages, layouts, and route handlers
+│   │   ├── api/
+│   │   │   ├── auth/[...all]/    # Better Auth GET and POST handler
+│   │   │   └── upload/           # Authenticated ImgBB cover upload
+│   │   ├── books/[id]/           # Dynamic book detail page
+│   │   ├── add-book/             # Protected contribution form
+│   │   ├── books/                 # Public book collection
+│   │   ├── login/                # Sign-in page
+│   │   ├── my-books/             # Protected contributions page
+│   │   ├── my-borrows/           # Protected borrowing page
+│   │   ├── profile/              # Protected profile page
+│   │   ├── register/             # Registration page
+│   │   ├── globals.css           # Global styles
+│   │   ├── layout.tsx            # Root layout and session-aware navigation
+│   │   └── page.tsx               # Home page
+│   ├── components/               # Shared UI and feature components
+│   │   └── ui/                   # Radix-based dialog wrapper
+│   ├── lib/                      # API, auth, validation, types, and utilities
+│   └── instrumentation.ts        # Server environment initialization
 ├── .env.example                  # Environment variable template
-├── next.config.ts                # Next.js configuration
-├── package.json
-├── pnpm-lock.yaml
-└── tsconfig.json
+├── next.config.ts                # Next.js image and environment configuration
+├── package.json                 # Dependencies and development scripts
+└── tsconfig.json                # TypeScript configuration
 ```
 
-## API Overview
+## Data & Routing
 
-The client uses two kinds of server-side endpoints: Next.js route handlers hosted by the client application and REST endpoints provided by the separate Express backend.
+### Book and User Data
+
+The frontend reads book and borrowing records from the separate BookNook API. It defines TypeScript interfaces for the data it consumes; the backend owns the book and borrowing storage and schema.
+
+The frontend’s `Book` type includes:
+
+- ID, title, author, category, cover image URL, and description
+- Contributor name and total and available copy counts
+- Creation and update timestamps
+
+The `Borrow` type includes:
+
+- Borrow and book IDs, book title, and book image
+- User ID and email
+- Borrow date and return date
+
+Authentication data is managed separately by Better Auth through its MongoDB adapter, using `MONGODB_URI` and `DB_NAME`.
+
+### Application Routes
+
+| Route         | Description                                                            |
+| ------------- | ---------------------------------------------------------------------- |
+| `/`           | Home page with newest arrivals, category links, and borrowing overview |
+| `/books`      | Book collection with search and category filters                       |
+| `/books/[id]` | Book details and borrow confirmation; requires authentication          |
+| `/add-book`   | Add a book to the collection; requires authentication                  |
+| `/my-books`   | Manage the signed-in user’s contributed books; requires authentication |
+| `/my-borrows` | View and return borrowed books; requires authentication                |
+| `/profile`    | View the signed-in user’s account details; requires authentication     |
+| `/login`      | Email/password or Google sign-in                                       |
+| `/register`   | Create an account with email/password or Google                        |
+| `/api/auth/*` | Better Auth authentication endpoints                                   |
+| `/api/upload` | Authenticated book-cover upload endpoint                               |
+
+Unknown routes use the custom not-found page. Book detail metadata is loaded dynamically when the backend responds with the requested book.
+
+### Authentication
+
+Authentication is handled by Better Auth. Its Next.js route handler is mounted at `/api/auth/*`, and authentication records are stored in MongoDB.
+
+- Users can register and sign in with email and password; Google sign-in is available when configured.
+- Protected pages call the server-side session helper and redirect signed-out users to `/login` with a callback URL.
+- Callback URLs are restricted to paths on the BookNook origin.
+- Email registration creates an account, signs out the new session, and sends the reader to the login page.
+- Better Auth’s JWT plugin issues a 15-minute token containing the user ID, name, and email. The frontend attaches it as a bearer token to protected BookNook API requests.
+- Sign-out is available from the responsive navigation menu.
+
+### Book Discovery, Management & Borrowing
+
+The home page and collection page fetch book data from the backend on the server. The collection page reads search and category values from its URL, restricts categories to the supported set, and requests newest-first results. Book details, personal contributions, and borrowing records are loaded through authenticated API requests.
+
+Adding and editing use the same validated book form. A cover must be uploaded before the form can save; the returned image URL is included with the book fields in the backend request. The My Books page updates its local list after a successful edit or deletion.
+
+Borrowing is initiated from a confirmation dialog on the book detail page. After the backend confirms the borrow, the page reloads the book data to refresh availability. My Borrows displays the loan dates and removes a returned item from the local list after the API confirms the return.
+
+## API Integration
+
+The frontend uses Next.js route handlers for Better Auth and cover uploads. Book and borrowing operations are sent to the separate Express API configured by `NEXT_PUBLIC_API_BASE_URL`. Authenticated backend requests include a Better Auth JWT in the `Authorization: Bearer <token>` header.
 
 ### Client Route Handlers
 
-| Method        | Endpoint      | Description                                                                                                                     |
-| ------------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| `GET`, `POST` | `/api/auth/*` | Better Auth handlers for authentication and session-related operations.                                                         |
-| `POST`        | `/api/upload` | Accepts an authenticated image upload and forwards the cover image to ImgBB. Supports JPG, PNG, WebP, and GIF files up to 5 MB. |
+| Method        | Endpoint      | Purpose                                                                      |
+| ------------- | ------------- | ---------------------------------------------------------------------------- |
+| `GET`, `POST` | `/api/auth/*` | Better Auth sign-up, sign-in, sign-out, session, and related auth operations |
+| `POST`        | `/api/upload` | Authenticate the user, validate a cover image, and forward it to ImgBB       |
 
-### Backend API Integration
+### BookNook Backend API
 
-Book data and borrowing operations are handled by the Express backend. The client sends requests to the base URL configured in `NEXT_PUBLIC_API_BASE_URL`. Protected requests include a JWT in the `Authorization: Bearer <token>` header.
+The frontend calls the following backend endpoints:
 
-For the backend's complete endpoint list, request/response formats, and server-side implementation, see the [BookNook Server Repository](https://github.com/sasamir10/booknook-server).
+| Method   | Endpoint                     | Purpose                                   |
+| -------- | ---------------------------- | ----------------------------------------- |
+| `GET`    | `/books?limit=6&sort=newest` | Load the home page’s newest arrivals      |
+| `GET`    | `/books?...`                 | Load and filter the book collection       |
+| `GET`    | `/books/:id`                 | Load a book’s details                     |
+| `GET`    | `/books?mine=true`           | Load the signed-in reader’s contributions |
+| `POST`   | `/books`                     | Add a book                                |
+| `PATCH`  | `/books/:id`                 | Edit a book                               |
+| `DELETE` | `/books/:id`                 | Delete a book                             |
+| `GET`    | `/borrows`                   | Load the signed-in reader’s borrows       |
+| `POST`   | `/borrows`                   | Borrow a book                             |
+| `DELETE` | `/borrows/:id`               | Return a borrowed book                    |
 
-## Testing and Quality Checks
+### External Services
 
-The client provides scripts for automated tests, linting, type checking, and production builds.
+| Service              | Purpose                                                 |
+| -------------------- | ------------------------------------------------------- |
+| BookNook Express API | Book discovery, book management, borrowing, and returns |
+| MongoDB              | Better Auth persistence through the MongoDB adapter     |
+| ImgBB                | Hosts uploaded book-cover images                        |
+| Unsplash             | Supplies the home-page hero imagery                     |
+
+## Testing
+
+Run the automated test suite:
 
 ```bash
-# Run the automated test suite
-pnpm test
-
-# Check code style and lint rules
-pnpm lint
-
-# Run TypeScript checks
-pnpm typecheck
-
-# Verify the production build
-pnpm build
+npm test
 ```
+
+Run ESLint:
+
+```bash
+npm run lint
+```
+
+Run the TypeScript check:
+
+```bash
+npm run typecheck
+```
+
+Create a production build and start it locally:
+
+```bash
+npm run build
+npm start
+```
+
+The existing automated tests cover validation rules, safe callback URLs, book collection query handling, development DNS configuration, and server environment validation.
 
 ## Author
 
 **Sabbir Ahmed Samir**
 
-- **GitHub:** [@sasamir10](https://github.com/sasamir10)
-- **LinkedIn:** [Sabbir Ahmed Samir](https://linkedin.com/in/sabbirahmed10)
-
----
-
-<p align="center">
-  <strong>BookNook - Discover. Borrow. Read.</strong>
-</p>
+- GitHub: [@sasamir10](https://github.com/sasamir10)
+- LinkedIn: [Sabbir Ahmed Samir](https://linkedin.com/in/sabbirahmed10)
